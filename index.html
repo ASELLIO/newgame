@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEW GAME | ASELLIO</title>
+  <meta name="description" content="ASELLIO의 새로운 Unity 게임 페이지입니다. 곧 브라우저에서 바로 플레이할 수 있어요!">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --surface: rgba(20, 28, 52, 0.72);
+      --surface-strong: rgba(26, 36, 66, 0.88);
+      --border: rgba(148, 184, 255, 0.18);
+      --border-hover: rgba(125, 211, 252, 0.48);
+      --text: #eef3ff;
+      --text-muted: #9eb0d4;
+      --accent-cyan: #5ce1e6;
+      --accent-indigo: #818cf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 24px 60px rgba(3, 7, 18, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: clip;
+      position: relative;
+    }
+
+    /* 배경 오로라 + 미세한 도트 그리드 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(48rem 32rem at 12% 10%, rgba(92, 225, 230, 0.18), transparent 65%),
+        radial-gradient(42rem 30rem at 88% 18%, rgba(129, 140, 248, 0.22), transparent 65%),
+        radial-gradient(38rem 26rem at 52% 96%, rgba(251, 191, 36, 0.12), transparent 65%),
+        linear-gradient(180deg, #0b1020 0%, #090d1a 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
+    }
+
+    .page {
+      width: min(980px, 92vw);
+      margin: 0 auto;
+      padding: 28px 0 56px;
+      display: grid;
+      gap: 24px;
+    }
+
+    /* 상단 네비게이션 바 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 0.95rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      inline-size: 12px;
+      block-size: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      box-shadow: 0 0 14px rgba(92, 225, 230, 0.75);
+    }
+
+    .top-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .top-link:hover {
+      background: rgba(92, 225, 230, 0.14);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    /* 히어로 카드 */
+    .hero {
+      padding: clamp(28px, 5vw, 52px);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      text-align: center;
+      display: grid;
+      justify-items: center;
+      gap: 18px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--accent-amber);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+    }
+
+    .status-pulse {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      box-shadow: 0 0 10px var(--accent-amber);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .status-pulse {
+        animation: pulse 1.9s ease-in-out infinite;
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      background: linear-gradient(120deg, #ffffff 10%, var(--accent-cyan) 55%, var(--accent-indigo) 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      margin: 0;
+      max-width: 52ch;
+      color: var(--text-muted);
+      font-size: clamp(0.95rem, 2vw, 1.08rem);
+    }
+
+    /* 추후 WebGL 게임이 들어갈 프리뷰 프레임 */
+    .game-stage {
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 16 / 9;
+      margin-top: 8px;
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(92, 225, 230, 0.42);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(92, 225, 230, 0.14), transparent 60%),
+        linear-gradient(145deg, rgba(10, 16, 34, 0.92), rgba(18, 25, 50, 0.92));
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-inner {
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      z-index: 1;
+    }
+
+    .stage-icon {
+      inline-size: 56px;
+      block-size: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+      background: linear-gradient(135deg, rgba(92, 225, 230, 0.2), rgba(129, 140, 248, 0.25));
+      border: 1px solid rgba(148, 184, 255, 0.35);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .stage-icon {
+        animation: float 3.2s ease-in-out infinite;
+      }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .stage-title {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .stage-sub {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* 게임 소개 & 조작 방법 섹션 */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .info-panel {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      padding: 24px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .info-panel h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .info-panel p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      color: var(--text);
+      background: rgba(129, 140, 248, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+    }
+
+    .goal-steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      counter-reset: step;
+    }
+
+    .goal-steps li {
+      counter-increment: step;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 14, 29, 0.52);
+      border: 1px solid rgba(148, 184, 255, 0.12);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .goal-steps li::before {
+      content: counter(step);
+      flex-shrink: 0;
+      inline-size: 22px;
+      block-size: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #081022;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+    }
+
+    .controls-list {
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 14, 29, 0.52);
+      border: 1px solid rgba(148, 184, 255, 0.12);
+    }
+
+    .key-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    kbd {
+      display: inline-grid;
+      place-items: center;
+      min-inline-size: 28px;
+      block-size: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(56, 72, 114, 0.95), rgba(30, 41, 70, 0.95));
+      border: 1px solid rgba(148, 184, 255, 0.32);
+      box-shadow: 0 2px 0 rgba(3, 7, 18, 0.65);
+    }
+
+    .key-sep {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0 2px;
+    }
+
+    .control-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      white-space: nowrap;
+    }
+
+    .tip-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .tip-box strong {
+      color: var(--accent-amber);
+    }
+
+    /* 플레이 / 다운로드 카드 그리드 */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      container-type: inline-size;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      padding: 24px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      background: var(--surface-strong);
+    }
+
+    .card-featured {
+      border-color: rgba(92, 225, 230, 0.38);
+      background: linear-gradient(160deg, rgba(24, 42, 72, 0.85), rgba(20, 28, 52, 0.8));
+    }
+
+    .card header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      color: var(--accent-cyan);
+      background: rgba(92, 225, 230, 0.12);
+      border: 1px solid rgba(92, 225, 230, 0.28);
+    }
+
+    .tag-win {
+      color: var(--accent-emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+
+    .tag-mac {
+      color: #c4b5fd;
+      background: rgba(167, 139, 250, 0.12);
+      border-color: rgba(167, 139, 250, 0.28);
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .card footer {
+      padding-top: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s, opacity 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      color: #081022;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    .btn:disabled,
+    .btn[aria-disabled="true"] {
+      opacity: 0.58;
+      cursor: not-allowed;
+      filter: saturate(0.7);
+    }
+
+    .btn:not(:disabled):not([aria-disabled="true"]):hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    /* 접이식 안내 아코디언 (native details/summary) */
+    .accordion {
+      display: grid;
+      gap: 10px;
+      padding: 24px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .accordion-heading {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    details {
+      border-radius: var(--radius-sm);
+      background: rgba(9, 14, 29, 0.58);
+      border: 1px solid rgba(148, 184, 255, 0.14);
+      overflow: clip;
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.6ch;
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::before {
+      content: "";
+      inline-size: 1em;
+      block-size: 1em;
+      flex-shrink: 0;
+      background-color: var(--accent-cyan);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: -90deg;
+    }
+
+    details[open] > summary::before {
+      rotate: 0deg;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      summary::before {
+        transition: rotate 0.2s ease;
+      }
+
+      details::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.28s;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    summary:hover {
+      background: rgba(92, 225, 230, 0.08);
+    }
+
+    summary:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: -2px;
+    }
+
+    details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details:not([open])::details-content {
+      block-size: 0;
+    }
+
+    .guide-list {
+      margin: 0;
+      padding: 0 18px 16px 38px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      display: grid;
+      gap: 6px;
+    }
+
+    .guide-list strong {
+      color: var(--text);
+    }
+
+    /* 푸터 */
+    .site-footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      padding-top: 8px;
+    }
+
+    .site-footer a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ASELLIO</span>
+      </a>
+      <a class="top-link" href="https://github.com/ASELLIO/newgame" target="_blank" rel="noopener noreferrer">
+        GitHub 저장소 ↗
+      </a>
+    </header>
+
+    <section class="hero" aria-labelledby="game-title">
+      <div class="status-badge">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span>개발 중 · 게임 업로드 예정</span>
+      </div>
+
+      <h1 id="game-title">NEW GAME</h1>
+      <p class="hero-desc">
+        Unity로 만들고 있는 새로운 게임 공간입니다.<br>
+        조금만 기다려 주세요 — 곧 설치 없이 브라우저에서 바로 즐길 수 있도록 연결될 예정입니다.
+      </p>
+
+      <!-- 나중에 WebGL 빌드(game/index.html)가 준비되면 이 영역을 링크 또는 iframe으로 연결하세요 -->
+      <div class="game-stage" role="region" aria-label="게임 화면 준비 중">
+        <div class="stage-inner">
+          <div class="stage-icon" aria-hidden="true">🎮</div>
+          <div class="stage-title">게임 화면이 들어올 자리</div>
+          <p class="stage-sub">Unity WebGL 빌드 연결 전 기본 페이지입니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="overview-grid" aria-label="게임 소개 및 플레이 방법">
+      <article class="info-panel">
+        <h2>🎯 어떤 게임인가요?</h2>
+        <p>
+          Unity 물리 엔진을 기반으로 굴리고 점프하며 장애물을 넘어가는 <strong>3D 아이템 수집 &amp; 점프 플랫포머</strong>입니다. 스테이지마다 회전하는 아이템을 빠짐없이 모아 결승 지점까지 돌파해 보세요!
+        </p>
+        <div class="chip-row" aria-label="게임 특징">
+          <span class="chip">3D 물리 점프</span>
+          <span class="chip">총 5개 스테이지</span>
+          <span class="chip">아이템 수집 클리어</span>
+        </div>
+        <ol class="goal-steps">
+          <li>스테이지 곳곳의 회전 아이템을 모두 모으기</li>
+          <li>장애물과 낭떠러지를 피해 결승 지점으로 이동하기</li>
+          <li>모든 아이템을 모은 상태로 도착하면 다음 스테이지로 이동!</li>
+        </ol>
+      </article>
+
+      <article class="info-panel">
+        <h2>🕹️ 어떻게 플레이하나요?</h2>
+        <div class="controls-list">
+          <div class="control-row">
+            <div class="key-group" aria-label="WASD 또는 방향키">
+              <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+              <span class="key-sep">또는</span>
+              <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>
+            </div>
+            <span class="control-label">이동</span>
+          </div>
+          <div class="control-row">
+            <div class="key-group" aria-label="스페이스바">
+              <kbd>Space</kbd>
+            </div>
+            <span class="control-label">점프</span>
+          </div>
+        </div>
+        <p class="tip-box">
+          <strong>💡 플레이 팁:</strong> 바닥에 닿아 있을 때만 점프할 수 있습니다(2단 점프 불가). 아이템을 놓친 채 결승점에 닿거나, 위험 구역·장외로 떨어지면 현재 스테이지가 처음부터 다시 시작됩니다.
+        </p>
+      </article>
+    </section>
+
+    <section class="cards" aria-label="플레이 및 다운로드 메뉴">
+      <article class="card card-featured">
+        <header>
+          <h2>🌐 웹으로 바로 플레이</h2>
+          <span class="tag">WebGL</span>
+        </header>
+        <p>별도 설치 없이 크롬·엣지·사파리 브라우저에서 바로 실행되는 버전이 올라올 예정입니다.</p>
+        <footer>
+          <button class="btn btn-primary" type="button" disabled>준비 중 (Coming Soon)</button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <header>
+          <h2>💻 Windows 버전</h2>
+          <span class="tag tag-win">ZIP</span>
+        </header>
+        <p>더 부드러운 프레임과 사운드로 즐기고 싶을 때 받을 수 있는 PC 다운로드 버전입니다.</p>
+        <footer>
+          <button class="btn btn-secondary" type="button" disabled>출시 예정</button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <header>
+          <h2>🍎 macOS 버전</h2>
+          <span class="tag tag-mac">ZIP</span>
+        </header>
+        <p>맥북/iMac 환경에서 실행할 수 있는 다운로드 버전이 여기에 연결됩니다.</p>
+        <footer>
+          <button class="btn btn-secondary" type="button" disabled>출시 예정</button>
+        </footer>
+      </article>
+    </section>
+
+    <section class="accordion" aria-labelledby="guide-heading">
+      <h2 class="accordion-heading" id="guide-heading">📖 플레이 및 실행 안내 (미리 보기)</h2>
+
+      <details>
+        <summary>웹 버전(WebGL) 플레이 팁</summary>
+        <ul class="guide-list">
+          <li><strong>초기 로딩:</strong> 처음 실행할 때 리소스를 불러오느라 10~30초 정도 걸릴 수 있습니다.</li>
+          <li><strong>권장 브라우저:</strong> Chrome 또는 Edge 브라우저에서 가장 안정적으로 실행됩니다.</li>
+          <li><strong>소리 켜기:</strong> 브라우저 정책상 게임 화면을 한 번 클릭한 뒤부터 사운드가 재생됩니다.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Windows 실행 시 경고창이 뜰 때</summary>
+        <ul class="guide-list">
+          <li>다운로드한 파일은 반드시 <strong>압축을 해제</strong>한 뒤 실행해 주세요.</li>
+          <li><strong>'Windows의 PC 보호'</strong> 팝업이 뜨면 <strong>추가 정보 → 실행</strong>을 클릭하면 됩니다.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>macOS 실행 시 보안 경고가 뜰 때</summary>
+        <ul class="guide-list">
+          <li>압축 해제 후 앱을 <strong>우클릭(Control + 클릭) → 열기</strong>로 실행해 주세요.</li>
+          <li>차단되면 <strong>시스템 설정 → 개인정보 보호 및 보안</strong> 아래쪽의 <strong>'확인 없이 열기'</strong>를 눌러 주세요.</li>
+        </ul>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      © 2026 <strong>ASELLIO</strong> · <a href="https://github.com/ASELLIO/newgame" target="_blank" rel="noopener noreferrer">ASELLIO/newgame</a>
+    </footer>
+  </main>
+</body>
+</html>
