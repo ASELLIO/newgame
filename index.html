@@ -200,8 +200,8 @@
     /* 추후 WebGL 게임이 들어갈 프리뷰 프레임 */
     .game-stage {
       width: 100%;
-      max-width: 720px;
-      aspect-ratio: 16 / 9;
+      max-width: 860px;
+      aspect-ratio: 16 / 10;
       margin-top: 8px;
       border-radius: var(--radius-md);
       border: 1px dashed rgba(92, 225, 230, 0.42);
@@ -213,6 +213,76 @@
       padding: 24px;
       position: relative;
       overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .game-stage.is-playing {
+      padding: 0;
+      border-style: solid;
+      border-color: rgba(92, 225, 230, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      background: #080d1a;
+    }
+
+    .game-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #080d1a;
+    }
+
+    .stage-controls {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 14, 29, 0.62);
+      border: 1px solid rgba(148, 184, 255, 0.16);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stage-controls[hidden] {
+      display: none;
+    }
+
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 184, 255, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn-mini:hover {
+      background: rgba(92, 225, 230, 0.14);
+      border-color: var(--border-hover);
+    }
+
+    .btn-mini-danger:hover {
+      background: rgba(248, 113, 113, 0.18);
+      border-color: rgba(248, 113, 113, 0.48);
     }
 
     .stage-inner {
@@ -220,6 +290,10 @@
       justify-items: center;
       gap: 10px;
       z-index: 1;
+    }
+
+    .stage-inner[hidden] {
+      display: none;
     }
 
     .stage-icon {
@@ -668,12 +742,21 @@
         설치 없이 지금 바로 브라우저에서 플레이해 보세요!
       </p>
 
-      <div class="game-stage" role="region" aria-label="WebGL 게임 실행">
-        <div class="stage-inner">
+      <div class="game-stage" id="game-stage" role="region" aria-label="WebGL 게임 실행">
+        <div class="stage-inner" id="stage-placeholder">
           <div class="stage-icon" aria-hidden="true">🎮</div>
           <div class="stage-title">브라우저에서 바로 플레이하기</div>
           <p class="stage-sub">총 5개 스테이지 · Unity WebGL (약 10MB)</p>
-          <a class="btn btn-primary" href="game/index.html" style="width: auto; margin-top: 8px; padding: 12px 26px;">▶ 지금 바로 시작하기</a>
+          <button class="btn btn-primary" id="play-inline-btn" type="button" style="width: auto; margin-top: 8px; padding: 12px 26px;">▶ 지금 바로 시작하기</button>
+        </div>
+      </div>
+
+      <div class="stage-controls" id="stage-controls" hidden>
+        <span>💡 게임 화면을 한 번 클릭하면 키보드 조작(WASD/Space)과 소리가 활성화됩니다.</span>
+        <div class="stage-actions">
+          <button class="btn-mini" id="fullscreen-btn" type="button">⛶ 전체화면</button>
+          <a class="btn-mini" href="game/index.html" target="_blank" rel="noopener noreferrer">↗ 새 탭으로 열기</a>
+          <button class="btn-mini btn-mini-danger" id="stop-game-btn" type="button">✕ 종료</button>
         </div>
       </div>
     </section>
@@ -728,7 +811,7 @@
         </header>
         <p>별도 설치 없이 크롬·엣지·사파리 브라우저에서 바로 실행할 수 있는 웹 버전입니다.</p>
         <footer>
-          <a class="btn btn-primary" href="game/index.html">🎮 지금 플레이 (WebGL)</a>
+          <button class="btn btn-primary" type="button" data-launch-game>🎮 이 페이지에서 바로 플레이</button>
         </footer>
       </article>
 
@@ -788,5 +871,65 @@
       © 2026 <strong>ASELLIO</strong> · <a href="https://github.com/ASELLIO/newgame" target="_blank" rel="noopener noreferrer">ASELLIO/newgame</a>
     </footer>
   </main>
+
+  <script>
+    const gameStage = document.getElementById("game-stage");
+    const stagePlaceholder = document.getElementById("stage-placeholder");
+    const stageControls = document.getElementById("stage-controls");
+    const playInlineBtn = document.getElementById("play-inline-btn");
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
+    const stopGameBtn = document.getElementById("stop-game-btn");
+    const cardLaunchButtons = document.querySelectorAll("[data-launch-game]");
+
+    let activeFrame = null;
+
+    function launchGame({ scroll = false } = {}) {
+      if (!activeFrame) {
+        activeFrame = document.createElement("iframe");
+        activeFrame.className = "game-frame";
+        activeFrame.src = "game/index.html";
+        activeFrame.title = "NEW GAME WebGL";
+        activeFrame.allow = "autoplay; fullscreen; gamepad";
+        activeFrame.allowFullscreen = true;
+
+        stagePlaceholder.hidden = true;
+        gameStage.classList.add("is-playing");
+        gameStage.appendChild(activeFrame);
+        stageControls.hidden = false;
+      }
+
+      if (scroll) {
+        gameStage.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      activeFrame.focus();
+    }
+
+    function stopGame() {
+      if (activeFrame) {
+        activeFrame.remove();
+        activeFrame = null;
+      }
+      gameStage.classList.remove("is-playing");
+      stagePlaceholder.hidden = false;
+      stageControls.hidden = true;
+      playInlineBtn.focus();
+    }
+
+    playInlineBtn.addEventListener("click", () => launchGame());
+    cardLaunchButtons.forEach((btn) => {
+      btn.addEventListener("click", () => launchGame({ scroll: true }));
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      const target = activeFrame || gameStage;
+      if (target.requestFullscreen) {
+        target.requestFullscreen();
+      } else if (target.webkitRequestFullscreen) {
+        target.webkitRequestFullscreen();
+      }
+    });
+
+    stopGameBtn.addEventListener("click", stopGame);
+  </script>
 </body>
 </html>
